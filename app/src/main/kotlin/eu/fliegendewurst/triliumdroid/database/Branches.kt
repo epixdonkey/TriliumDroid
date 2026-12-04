@@ -109,7 +109,9 @@ object Branches {
 					newPossibleBranches.add(path)
 					continue
 				}
-				val note = Notes.getNote(path.last().parentNote)!!
+				// parent note may be missing (deleted on another device and already
+				// synced away locally) -- drop the broken path instead of crashing
+				val note = Notes.getNote(path.last().parentNote) ?: continue
 				for (branch in note.branches) {
 					val newPath = path.toMutableList()
 					newPath.add(branch)
@@ -180,6 +182,18 @@ object Branches {
 		branches[branch.id]?.expanded = newValue
 	}
 
+	fun hasExpandedBranchesBelowRoot(): Boolean {
+		return branches.values.any { it.id != NONE_ROOT && it.expanded }
+	}
+
+	suspend fun collapseAllBelowRoot() = withContext(Dispatchers.IO) {
+		DB.internalGetDatabase()?.execSQL("UPDATE branches SET isExpanded = 0 WHERE branchId != 'none_root'")
+		DB.internalGetDatabase()?.execSQL("UPDATE branches SET isExpanded = 1 WHERE branchId = 'none_root'")
+		for ((id, b) in branches) {
+			b.expanded = (id == NONE_ROOT)
+		}
+	}
+
 	suspend fun moveBranch(branch: Branch, newParent: Branch, newPosition: Int) =
 		withContext(Dispatchers.IO) {
 			Log.i(
@@ -225,6 +239,7 @@ object Branches {
 		registerEntityChangeBranch(branch)
 		branches.remove(branch.id)
 	}
+
 }
 
 private suspend fun registerEntityChangeBranch(branch: Branch) {
