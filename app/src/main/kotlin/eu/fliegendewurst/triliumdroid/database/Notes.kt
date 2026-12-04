@@ -8,6 +8,7 @@ import eu.fliegendewurst.triliumdroid.data.AttributeId
 import eu.fliegendewurst.triliumdroid.data.Blob
 import eu.fliegendewurst.triliumdroid.data.BlobId
 import eu.fliegendewurst.triliumdroid.data.Branch
+import eu.fliegendewurst.triliumdroid.data.BranchId
 import eu.fliegendewurst.triliumdroid.data.Label
 import eu.fliegendewurst.triliumdroid.data.Note
 import eu.fliegendewurst.triliumdroid.data.NoteId
@@ -57,7 +58,12 @@ object Notes {
 		notes.clear()
 	}
 
-	suspend fun createChildNote(parentNote: Note, newNoteTitle: String?): Note {
+	suspend fun createChildNote(
+		parentNote: Note,
+		newNoteTitle: String?,
+		type: String = "text",
+		mime: String = "text/html"
+	): Note {
 		// create entries in notes, blobs, branches
 		var newId = NoteId(DB.newId("notes", "noteId ") { Util.newNoteId() })
 		val dateModified = dateModified()
@@ -69,8 +75,8 @@ object Notes {
 			Pair("noteId", newId),
 			Pair("title", newNoteTitle),
 			Pair("isProtected", false),
-			Pair("type", "text"),
-			Pair("mime", "text/html"),
+			Pair("type", type),
+			Pair("mime", mime),
 			Pair("isDeleted", false),
 			Pair("deleteId", null),
 			Pair("dateCreated", dateModified),
@@ -83,9 +89,9 @@ object Notes {
 		registerEntityChangeNote(
 			Note(
 				newId,
-				"text/html",
+				mime,
 				newNoteTitle ?: "",
-				"text",
+				type,
 				false,
 				null,
 				dateModified,
@@ -145,6 +151,16 @@ object Notes {
 		}
 		return getNoteInternal(id)
 	}
+
+	/**
+	 * Like [getNote], but unconditionally reloads the note from the database,
+	 * so labels and relations are populated -- cache entries created by the
+	 * tree rebuild do not carry attributes.
+	 */
+	suspend fun getNoteWithRelations(id: NoteId): Note? =
+		withContext(Dispatchers.IO) {
+			getNoteInternal(id)
+		}
 
 
 	private suspend fun getNoteInternal(id: NoteId): Note? = withContext(Dispatchers.IO) {
@@ -260,6 +276,9 @@ object Notes {
 			val previous = notes[id]
 			note!!.branches = previous?.branches ?: mutableListOf()
 			note!!.children = previous?.children
+			if (note!!.icon == null) {
+				note!!.icon = previous?.icon
+			}
 			previous?.setLabels(labels)
 			previous?.setRelations(relations)
 			notes[id] = note!!
@@ -366,38 +385,84 @@ object Notes {
 		)
 	}
 
-	suspend fun deleteNote(branch: Branch): Boolean = withContext(Dispatchers.IO) {
-		if (branch.note == ROOT) {
-			return@withContext false
-		}
-		val note = getNote(branch.note) ?: return@withContext false
-		Log.i(TAG, "deleting note ${branch.note}")
-		// delete child notes if this is the last branch of this note
-		if (note.branches.size == 1) {
-			for (child in note.children ?: emptySet()) {
-				val id2 = child.note
-				val note2 = getNote(id2)!!
-				if (note2.branches.size == 1) {
-					if (!deleteNote(note2.branches[0])) {
+	/**
+	 * Delete the branch. If it is the note's last live branch, the note is
+	 * deleted together with its whole subtree (soft delete, like on the
+	 * desktop). Everything is decided in the database -- a stale cache must
+	 * neither hide children (they would be left behind as invisible orphans)
+	 * nor keep them alive.
+	 */
+	suspend fun deleteNote(branch: Branch): Boolean = deleteNote(branch, mutableSetOf())
+
+	private suspend fun deleteNote(branch: Branch, visited: MutableSet<BranchId>): Boolean =
+		withContext(Dispatchers.IO) {
+			if (branch.note == ROOT) {
+				return@withContext false
+			}
+			if (!visited.add(branch.id)) {
+				Log.w(TAG, "branch cycle at ${branch.id}, stopping the subtree deletion here")
+				return@withContext true
+			}
+			val note = getNote(branch.note) ?: return@withContext false
+			Log.i(TAG, "deleting note ${branch.note}")
+			// delete child notes if this is the last branch of this note
+			if (liveBranchCount(branch.note) <= 1) {
+				for (child in liveChildBranches(branch.note)) {
+					if (!deleteNote(child, visited)) {
 						return@withContext false
 					}
 				}
+				notes.remove(branch.note)
+				// TODO: deleteId?
+				DB.update(branch.note, Pair("isDeleted", true), Pair("deleteId", Util.randomString(10)))
+				// has to be registered under the real note id (the cached object
+				// is only invalidated afterwards), otherwise the sync sends the
+				// branch deletion alone and the note stays alive on the server
+				// without any parent
+				registerEntityChangeNote(note)
+				note.id = NoteId("DELETED")
 			}
-			notes.remove(branch.note)
-			note.id = NoteId("DELETED")
-			// TODO: deleteId?
-			DB.update(branch.note, Pair("isDeleted", true), Pair("deleteId", Util.randomString(10)))
-			registerEntityChangeNote(note)
+			// remove branches
+			Branches.delete(branch)
+			note.branches.remove(branch)
+			// clean up stale reference in parent
+			val parentNote = notes[branch.parentNote]
+			if (parentNote != null) {
+				parentNote.children = null
+			}
+			return@withContext true
 		}
-		// remove branches
-		Branches.delete(branch)
-		note.branches.remove(branch)
-		// clean up stale reference in parent
-		val parentNote = notes[branch.parentNote]
-		if (parentNote != null) {
-			parentNote.children = null
+
+	/** Live (not deleted) branches of the note, counted in the database. */
+	private suspend fun liveBranchCount(id: NoteId): Int = DB.rawQuery(
+		"SELECT COUNT(*) FROM branches WHERE noteId = ? AND isDeleted = 0",
+		arrayOf(id.id)
+	).use {
+		if (it.moveToFirst()) it.getInt(0) else 0
+	}
+
+	/** Live branches of the note's direct children, loaded from the database. */
+	private suspend fun liveChildBranches(parent: NoteId): List<Branch> {
+		val children = mutableListOf<Branch>()
+		DB.rawQuery(
+			"SELECT branchId, noteId, parentNoteId, notePosition, prefix, isExpanded FROM branches " +
+				"WHERE parentNoteId = ? AND isDeleted = 0",
+			arrayOf(parent.id)
+		).use {
+			while (it.moveToNext()) {
+				children.add(
+					Branch(
+						BranchId(it.getString(0)),
+						NoteId(it.getString(1)),
+						NoteId(it.getString(2)),
+						it.getInt(3),
+						it.getStringOrNull(4),
+						it.getInt(5) == 1
+					)
+				)
+			}
 		}
-		return@withContext true
+		return children
 	}
 }
 
