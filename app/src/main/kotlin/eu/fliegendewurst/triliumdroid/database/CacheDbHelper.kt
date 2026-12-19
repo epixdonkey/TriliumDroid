@@ -494,6 +494,7 @@ class CacheDbHelper(context: Context, private val sql: String) :
 					// this is synced normally
 				}
 				if (oldVersion < 242 && newVersion >= 242) {
+					Log.i(TAG, "migrating to version 242: cleanup _help entities")
 					execSQL("DELETE FROM entity_changes WHERE entityName = 'branches' AND entityId IN\n" +
 							"    (SELECT branchId FROM branches WHERE noteId LIKE '\\_help%' ESCAPE '\\' OR parentNoteId LIKE '\\_help%' ESCAPE '\\')")
 					execSQL("DELETE FROM entity_changes WHERE entityName = 'attributes' AND entityId IN\n" +

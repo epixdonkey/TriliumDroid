@@ -1,0 +1,49 @@
+This license notice applies to the color icon packs in
+app/src/main/res/font/icon_pack_*.ttf and app/src/main/assets/icon_packs/.
+
+---
+
+The fonts and manifests are built by https://github.com/Aervorn/Trilium_Color-Icon-Packs
+(release 2026.12.17-24) from the collections below, by converting their SVG files
+into COLRv1 fonts; only the format was changed. The icons stay the property of
+their authors and are redistributed under the licenses of their collections.
+The code of Trilium_Color-Icon-Packs is under the MIT License.
+
+  Dashboard Icons        © homarr-labs and contributors      Apache License 2.0
+                         https://github.com/homarr-labs/dashboard-icons
+  Devicon                © konpa and contributors             MIT
+                         https://github.com/devicons/devicon
+  Extra Icons            see custom/README.md of the repository above (per icon)
+  Flat Color Icons       © Icons8                             MIT
+                         https://github.com/icons8/flat-color-icons
+  Fluent Emoji           © Microsoft Corporation              MIT
+                         https://github.com/microsoft/fluentui-emoji
+  Fluent UI System Icons © Microsoft Corporation              MIT
+                         https://github.com/microsoft/fluentui-system-icons
+  Material Icon Theme    © Material Extensions (Philipp Kief and contributors)   MIT
+                         https://github.com/material-extensions/vscode-material-icon-theme
+  selfh.st Icons         © selfh.st                            Creative Commons Attribution 4.0
+                         https://github.com/selfhst/icons
+  Simple Icons           CC0 1.0 Universal                     https://github.com/simple-icons/simple-icons
+
+  Apache License 2.0:  https://www.apache.org/licenses/LICENSE-2.0
+  CC BY 4.0:           https://creativecommons.org/licenses/by/4.0/
+  CC0 1.0:             https://creativecommons.org/publicdomain/zero/1.0/
+  MIT:                 Permission is hereby granted, free of charge, to any person obtaining a copy
+                       of this software and associated documentation files (the "Software"), to deal
+                       in the Software without restriction, including without limitation the rights
+                       to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+                       copies of the Software, and to permit persons to whom the Software is
+                       furnished to do so, subject to the following conditions:
+                       The above copyright notice and this permission notice shall be included in
+                       all copies or substantial portions of the Software.
+                       THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+                       IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+                       FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+                       AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+                       LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+                       OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+                       SOFTWARE.
+
+Brand logos (selfh.st, Dashboard Icons, Simple Icons, Devicon, ...) are
+trademarks of their owners; the licenses cover the drawings, not the trademarks.

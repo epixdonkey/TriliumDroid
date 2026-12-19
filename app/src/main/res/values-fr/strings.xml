@@ -158,6 +158,8 @@
     <string name="title_select_note_icon">Sélectionner l\'icône de la note</string>
     <string name="label_frequently_used">Utilisé fréquemment</string>
     <string name="label_all_icons">Toutes les icônes</string>
+    <string name="hint_search_icons">Rechercher des icônes</string>
+    <string name="label_icon_pack_all">Tous les paquets</string>
     <string name="toast_note_not_in_database">La note n\'est pas dans la base de données.</string>
     <string name="action_share_note">Partager la note</string>
     <string name="action_local_note_map">Afficher la carte de la note</string>
