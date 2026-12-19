@@ -32,7 +32,9 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <include layout="@layout/divider" />
+    <include
+        android:id="@+id/divider_frequently_used"
+        layout="@layout/divider" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         style="@style/SettingsHolderTextViewOneLinerStyle"
@@ -48,6 +50,31 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- the search field is anchored to the label and the filter to the field:
+             where the filter is hidden (no color icon packs on this device) the
+             field keeps its place -->
+        <EditText
+            android:id="@+id/search_icons"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_search_icons"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            app:layout_constraintEnd_toStartOf="@id/filter_icon_pack"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/label_all_icons" />
+
+        <Spinner
+            android:id="@+id/filter_icon_pack"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/normal_margin"
+            app:layout_constraintBottom_toBottomOf="@id/search_icons"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/search_icons" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_all_icons"
             android:layout_width="0dp"
@@ -55,7 +82,7 @@
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_all_icons"
+            app:layout_constraintTop_toBottomOf="@id/search_icons"
             tools:listitem="@layout/item_note_icon" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

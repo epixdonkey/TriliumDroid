@@ -158,6 +158,8 @@
     <string name="title_select_note_icon">Выбрать иконку заметки</string>
     <string name="label_frequently_used">Часто используемые</string>
     <string name="label_all_icons">Все иконки</string>
+    <string name="hint_search_icons">Поиск иконок</string>
+    <string name="label_icon_pack_all">Все наборы</string>
     <string name="toast_note_not_in_database">Заметка не в базе данных.</string>
     <string name="action_share_note">Поделиться заметкой</string>
     <string name="action_local_note_map">Показать локальную карту заметок</string>

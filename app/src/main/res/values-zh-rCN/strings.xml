@@ -72,6 +72,8 @@
     <string name="dialog_add_relation">添加关系</string>
     <string name="button_delete_database">清空数据库</string>
     <string name="label_all_icons">所有图标</string>
+    <string name="hint_search_icons">搜索图标</string>
+    <string name="label_icon_pack_all">全部图标包</string>
     <string name="description_run_script">执行脚本</string>
     <string name="label_background_colors">背景色</string>
     <string name="status_connection_fail">连接失败（检查网络）</string>
